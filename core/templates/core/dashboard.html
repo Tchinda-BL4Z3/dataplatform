@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Tableau de bord</h1>
+        <a href="{% url 'home' %}" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg shadow transition">
+            + Nouvel Upload
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
+        <table class="min-w-full">
+            <thead class="bg-gray-50 border-b">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fichier</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date d'ajout</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Taille</th>
+                    <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for f in files %}
+                <tr id="file-row-{{ f.id }}" class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <svg class="w-6 h-6 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span class="font-medium text-gray-900">{{ f.file.name|cut:'csv_uploads/' }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ f.uploaded_at|date:"d M Y à H:i" }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ f.file.size|filesizeformat }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <!-- Bouton Analyser -->
+                        <a href="{% url 'analyze_file' f.id %}" class="text-primary hover:text-blue-900 mr-4 font-bold">
+                            Ouvrir
+                        </a>
+                        
+                        <!-- Bouton Supprimer (HTMX) -->
+                        <button hx-delete="{% url 'delete_file' f.id %}"
+                                hx-target="#file-row-{{ f.id }}"
+                                hx-swap="outerHTML"
+                                hx-confirm="Voulez-vous vraiment supprimer ce fichier ?"
+                                class="text-red-500 hover:text-red-700 cursor-pointer">
+                            Supprimer
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-10 text-center text-gray-500">
+                        Aucun fichier pour le moment. <a href="{% url 'home' %}" class="text-primary underline">Commencez par en uploader un !</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

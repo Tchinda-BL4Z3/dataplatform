@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <!-- Fond Carré arrondi -->
+  <rect width="40" height="40" rx="8" fill="#3b82f6"/>
+  
+  <!-- Barres du graphique (Blanc) -->
+  <path d="M10 28H14V18H10V28Z" fill="white"/>
+  <path d="M18 28H22V12H18V28Z" fill="white"/>
+  <path d="M26 28H30V20H26V28Z" fill="white"/>
+  
+  <!-- Ligne de tendance (Point rouge pour le style Python/Data) -->
+  <circle cx="32" cy="10" r="3" fill="#fbbf24"/>
+</svg>

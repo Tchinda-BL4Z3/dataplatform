@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+    <title>DataPlatform Pro</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- Plotly -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Configuration Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6', 
+                        secondary: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-secondary text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            
+            <!-- 1. LE LOGO (Pointe vers la landing page) -->
+            <a href="{% url 'landing' %}" class="flex items-center gap-2 group">
+                <img src="{% static 'images/logo.svg' %}" alt="Logo" class="h-10 w-10 transition transform group-hover:scale-110">
+
+                <span class="text-2xl font-bold text-gray-100 group-hover:text-white transition">
+                    DataPlatform<span class="text-blue-400">.py</span>
+                </span>
+            </a>
+            
+            <div class="flex items-center space-x-4">
+                
+                <!-- 2. VOTRE NOUVEAU LIEN (Visible tout le temps) -->
+                <a href="{% url 'landing' %}" class="hover:text-primary transition text-gray-300">
+                    Accueil
+                </a>
+
+                <!-- Liens conditionnels (Connecté vs Pas connecté) -->
+                {% if user.is_authenticated %}
+                    <!--a href="{% url 'home' %}" class="hover:text-primary transition">Nouvelle Analyse</a-->
+                    <a href="{% url 'dashboard' %}" class="hover:text-primary transition font-medium">Dashboard</a>
+                    
+                    <span class="text-gray-400 text-sm border-l border-gray-600 pl-4 ml-2 hidden md:inline">
+                        {{ user.username }}
+                    </span>
+                    
+                    <form action="{% url 'logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded transition ml-2">
+                            Sortir
+                        </button>
+                    </form>
+                {% else %}
+                    <!-- Lien Démo pour les visiteurs -->
+                    <a href="{% url 'home' %}" class="text-gray-300 hover:text-white transition text-sm">
+                        Démo Live
+                    </a>
+                    <a href="{% url 'login' %}" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded transition">
+                        Connexion
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu Principal -->
+    <main class="container mx-auto p-6 min-h-screen">
+        {% block content %}
+        <!-- contenu des pages -->
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-secondary text-white text-center p-4 mt-8">
+        <p class="text-white-600 text-sm">&copy; 2025 DataPlatform - Propulsé par Django & Pandas</p>
+    </footer>
+    
+    <!-- Django CSRF Token pour HTMX -->
+    <script>
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    
+    <!-- 1. Zone d'Upload -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">1. Charger les données</h2>
+        <form method="post" enctype="multipart/form-data" class="flex gap-4 items-end">
+            {% csrf_token %}
+            <div class="w-full">
+                {{ form.file }}
+            </div>
+            <button type="submit" class="bg-primary hover:bg-blue-600 text-white font-bold py-2.5 px-6 rounded-lg shadow transition">
+                Analyser
+            </button>
+        </form>
+    </div>
+
+    {% if results %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- 2. Panneau de Configuration Graphique -->
+        <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border-t-4 border-primary h-fit">
+            <h2 class="text-xl font-bold mb-4 text-gray-800">2. Configurer le Graphique</h2>
+            
+            <!-- Formulaire HTMX -->
+            <form hx-post="{% url 'create_chart' %}" 
+                  hx-target="#chart-result" 
+                  hx-swap="innerHTML">
+                {% csrf_token %}
+                
+                <!-- ID du fichier caché -->
+                <input type="hidden" name="file_id" value="{{ file_id }}">
+
+                <!-- Type de Graphique -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Type de graphique</label>
+                    <select name="chart_type" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                        <option value="bar">Barres (Bar Chart)</option>
+                        <option value="line">Ligne (Line Chart)</option>
+                        <option value="scatter">Nuage de points (Scatter)</option>
+                        <option value="histogram">Histogramme (Distribution)</option>
+                        <option value="pie">Camembert (Pie Chart)</option>
+                    </select>
+                </div>
+
+                <!-- Axe X -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Axe X (Catégorie/Temps)</label>
+                    <select name="x_col" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                        {% for col in results.columns %}
+                            <option value="{{ col }}">{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Axe Y -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Axe Y (Valeurs numériques)</label>
+                    <select name="y_col" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                        <option value="">-- Aucun (pour Histogramme) --</option>
+                        {% for col in results.columns %}
+                            <option value="{{ col }}">{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full bg-secondary hover:bg-gray-800 text-white font-bold py-3 rounded-lg shadow transition flex justify-center items-center">
+                    <!-- Indicateur de chargement HTMX -->
+                    <span class="htmx-indicator mr-2">
+                        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    </span>
+                    Générer le Graphique
+                </button>
+            </form>
+        </div>
+
+        <!-- 3. Zone d'Affichage -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Carte Stats -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="bg-blue-50 p-4 rounded-lg text-center border border-blue-100">
+                    <p class="text-xs text-blue-600 uppercase font-bold">Lignes</p>
+                    <p class="text-2xl font-bold text-blue-900">{{ results.rows }}</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg text-center border border-blue-100">
+                    <p class="text-xs text-blue-600 uppercase font-bold">Colonnes</p>
+                    <p class="text-2xl font-bold text-blue-900">{{ results.cols }}</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg text-center border border-blue-100">
+                    <p class="text-xs text-blue-600 uppercase font-bold">Vide</p>
+                    <p class="text-2xl font-bold text-blue-900">{{ results.missing_values }}</p>
+                </div>
+            </div>
+
+            <!-- Zone RESULTAT GRAPHIQUE -->
+            <div id="chart-result" class="bg-white p-4 rounded-xl shadow-md border border-gray-200 min-h-[400px] flex items-center justify-center">
+                
+                {% if initial_chart %}
+                    <!-- Astuce : on réutilise le fichier partial qu'on a créé pour HTMX ! -->
+                    {% include 'core/partials/chart_area.html' with chart_json=initial_chart %}
+                
+                {% else %}
+                    <!-- Sinon, on affiche le message d'attente -->
+                    <div class="text-center">
+                        <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                        <p class="text-gray-400 italic">Configurez les axes à gauche et cliquez sur Générer</p>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <!-- Aperçu Tableau -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="font-bold mb-4 text-gray-800">Aperçu des données</h3>
+                <div class="overflow-x-auto">
+                    {{ results.preview_html|safe }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Section Hero (Titre Principal) -->
+<div class="relative overflow-hidden bg-white">
+    <div class="max-w-7xl mx-auto">
+        <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
+            <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                <div class="sm:text-center lg:text-left">
+                    <img src="{% static 'images/logo.svg' %}" class="h-16 w-16 mb-6 sm:mx-auto lg:mx-0 shadow-lg rounded-lg" alt="Logo DataPlatform">
+
+                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                        <span class="block xl:inline">Donnez du sens à vos</span>
+                        <span class="block text-primary">fichiers CSV & Excel</span>
+                    </h1>
+                    <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                        Importez vos données, générez des graphiques interactifs instantanément et partagez vos analyses. Une plateforme puissante propulsée par Python et Django.
+                    </p>
+                    <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                        <div class="rounded-md shadow">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'dashboard' %}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-blue-700 md:py-4 md:text-lg md:px-10">
+                                    Accéder au Dashboard
+                                </a>
+                            {% else %}
+                                <a href="{% url 'signup' %}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-blue-700 md:py-4 md:text-lg md:px-10">
+                                    Commencer Gratuitement
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="mt-3 sm:mt-0 sm:ml-3">
+                            <a href="{% url 'home' %}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-blue-100 hover:bg-blue-200 md:py-4 md:text-lg md:px-10">
+                                Tester sans compte
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- Image d'illustration (Un faux graphique abstrait en CSS) -->
+    <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 bg-gray-50 flex items-center justify-center">
+        <div class="p-10 w-full max-w-md">
+            <div class="bg-white p-6 rounded-xl shadow-2xl border border-gray-100 transform rotate-3 hover:rotate-0 transition duration-500">
+                <div class="h-4 bg-gray-200 rounded w-1/3 mb-4"></div>
+                <div class="space-y-2">
+                    <div class="h-4 bg-blue-500 rounded w-full"></div>
+                    <div class="h-4 bg-blue-400 rounded w-5/6"></div>
+                    <div class="h-4 bg-blue-300 rounded w-4/6"></div>
+                </div>
+                <div class="mt-8 flex justify-between items-end h-32 space-x-2">
+                    <div class="w-full bg-blue-100 rounded-t h-1/3"></div>
+                    <div class="w-full bg-blue-300 rounded-t h-2/3"></div>
+                    <div class="w-full bg-primary rounded-t h-full"></div>
+                    <div class="w-full bg-blue-400 rounded-t h-1/2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section Fonctionnalités -->
+<div class="py-12 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="lg:text-center">
+            <h2 class="text-base text-primary font-semibold tracking-wide uppercase">Fonctionnalités</h2>
+            <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Tout ce dont vous avez besoin
+            </p>
+        </div>
+
+        <div class="mt-10">
+            <dl class="space-y-10 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-10">
+                <!-- Feature 1 -->
+                <div class="relative">
+                    <dt>
+                        <div class="absolute flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <!-- Icone éclair -->
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                        </div>
+                        <p class="ml-16 text-lg leading-6 font-medium text-gray-900">Analyse Rapide</p>
+                    </dt>
+                    <dd class="mt-2 ml-16 text-base text-gray-500">
+                        Importez vos CSV et obtenez instantanément des statistiques clés (moyennes, écarts-types, valeurs manquantes).
+                    </dd>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="relative">
+                    <dt>
+                        <div class="absolute flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <!-- Icone Graphique -->
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>
+                        </div>
+                        <p class="ml-16 text-lg leading-6 font-medium text-gray-900">Visualisation Interactive</p>
+                    </dt>
+                    <dd class="mt-2 ml-16 text-base text-gray-500">
+                        Créez des courbes, des histogrammes et des camemberts avec Plotly. Zoomez et exportez vos images.
+                    </dd>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="relative">
+                    <dt>
+                        <div class="absolute flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <!-- Icone Secure -->
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                        </div>
+                        <p class="ml-16 text-lg leading-6 font-medium text-gray-900">Données Sécurisées</p>
+                    </dt>
+                    <dd class="mt-2 ml-16 text-base text-gray-500">
+                        Vos fichiers sont isolés dans votre espace personnel. Personne d'autre ne peut y accéder.
+                    </dd>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="relative">
+                    <dt>
+                        <div class="absolute flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                            <!-- Icone History -->
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <p class="ml-16 text-lg leading-6 font-medium text-gray-900">Historique Complet</p>
+                    </dt>
+                    <dd class="mt-2 ml-16 text-base text-gray-500">
+                        Retrouvez vos analyses passées dans votre tableau de bord sans avoir à ré-importer les fichiers.
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</div>
+{% endblock %}

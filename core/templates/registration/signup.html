@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[80vh]">
+    <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100 w-full max-w-md">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Créer un compte</h2>
+        <p class="text-center text-gray-500 mb-8">Rejoignez DataPlatform pour gérer vos fichiers.</p>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <!-- Affichage des erreurs globales -->
+            {% if form.non_field_errors %}
+                <div class="bg-red-50 text-red-500 p-3 rounded text-sm">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Affichage des champs un par un pour bien gérer le style -->
+            {% for field in form %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">
+                        {{ field.label }}
+                    </label>
+                    
+                    {{ field }}
+                    
+                    <!-- Aide (ex: critères mot de passe) -->
+                    {% if field.help_text %}
+                        <p class="text-xs text-gray-500 mt-1">{{ field.help_text|safe }}</p>
+                    {% endif %}
+                    
+                    <!-- Erreur spécifique au champ -->
+                    {% for error in field.errors %}
+                        <p class="text-xs text-red-500 mt-1">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-lg shadow transition mt-6">
+                S'inscrire gratuitement
+            </button>
+        </form>
+        
+        <p class="mt-6 text-center text-sm text-gray-600">
+            Déjà un compte ? <a href="{% url 'login' %}" class="text-primary font-bold hover:underline">Se connecter</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
